@@ -834,9 +834,11 @@ async function fetchUserInfo(){
   });
   if(!r.ok)throw new Error('User-Info fehlgeschlagen: '+r.status);
   const data=await r.json();
-  const name=(data.name&&data.name.display_name)||data.email||'';
+  const name=(data.name&&data.name.display_name)||'Dropbox-Konto';
   document.getElementById('user-name').textContent=name;
   try{localStorage.setItem('alydoc_dbx_user',name);}catch{}
+  // Dropbox-Vorgabe 2026-12: Konto nur per account_id identifizieren, E-Mail nie als Kennung
+  if(data.account_id){try{localStorage.setItem('alydoc_dbx_account_id',data.account_id);}catch{}}
   // Team-Account-Erkennung: bei Dropbox Business root_info.root_namespace_id != home_namespace_id
   if(data.root_info&&data.root_info.root_namespace_id){
     rootNsId=String(data.root_info.root_namespace_id);
@@ -887,7 +889,7 @@ function clearAuth(){
     localStorage.removeItem('alydoc_dbx_token');
     localStorage.removeItem('alydoc_dbx_refresh');
     localStorage.removeItem('alydoc_dbx_expires');
-    localStorage.removeItem('alydoc_dbx_user');
+    localStorage.removeItem('alydoc_dbx_user');localStorage.removeItem('alydoc_dbx_account_id');
     localStorage.removeItem('alydoc_dbx_root_ns');
   }catch{}
 }

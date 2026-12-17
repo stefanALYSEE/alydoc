@@ -499,7 +499,9 @@ const DR={
       // OHNE Path-Root-Header: eine tote Namespace-ID wuerde sonst genau den Call
       // blockieren, der sie korrigieren soll (Deadlock nach Team-Wechsel 09/2026).
       const r=await dbxRpc('/users/get_current_account',null,{noPathRoot:true});
-      const name=(r.name&&r.name.display_name)||r.email||'';
+      const name=(r.name&&r.name.display_name)||'Dropbox-Konto';
+      // Dropbox-Vorgabe 2026-12: Konto nur per account_id identifizieren, E-Mail nie als Kennung
+      if(r.account_id){try{localStorage.setItem('alydoc_dbx_account_id',r.account_id);}catch{}}
       // Team-Account-Erkennung
       if(r.root_info&&r.root_info.root_namespace_id){
         _dbxRootNs=String(r.root_info.root_namespace_id);
@@ -508,7 +510,7 @@ const DR={
         _dbxRootNs=null;
         try{localStorage.removeItem('alydoc_dbx_root_ns');}catch{}
       }
-      return{name,email:r.email};
+      return{name,account_id:r.account_id,email:r.email};
     }catch(e){console.error('alyDoc: Kontoabfrage fehlgeschlagen:',e);return null;}
   },
   WF:'/.alysee_wf.json',
@@ -2844,7 +2846,7 @@ function App(){
       localStorage.removeItem('alydoc_dbx_token');
       localStorage.removeItem('alydoc_dbx_refresh');
       localStorage.removeItem('alydoc_dbx_expires');
-      localStorage.removeItem('alydoc_dbx_user');
+      localStorage.removeItem('alydoc_dbx_user');localStorage.removeItem('alydoc_dbx_account_id');
       localStorage.removeItem('alydoc_dbx_root_ns');
     }catch{}
     setState('login');
